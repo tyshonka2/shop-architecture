@@ -1,0 +1,95 @@
+@startuml
+title Архітектура системи бронювання товарів (Lab 5)
+
+actor "Клієнт" as Client
+actor "Робітник" as Worker
+actor "Адміністратор" as Admin
+
+rectangle "Межа системи: онлайн-магазин з бронюванням" {
+
+    package "Шар UI" {
+    component "ReservationUI" as UI
+    interface "IPushNotification" as IPush
+  }
+
+  package "Шар API" {
+    component "ReservationAPI" as API
+    interface "IReservationAPI" as IReservationAPI
+  }
+
+  package "Шар сервісів" {
+    component "AuthService" as AuthS
+    component "ReservationService" as ResS
+    component "NotificationService" as NotS
+    interface "IAuth" as IAuth
+    interface "IReservation" as IReservation
+    interface "INotification" as INotification
+  }
+
+  package "Шар Data Access" {
+    component "ReservationRepository" as ResRepo
+    component "ProductRepository" as ProdRepo
+    component "StockRepository" as StockRepo
+    component "CustomerRepository" as CustRepo
+    component "EmployeeRepository" as EmpRepo
+    interface "IReservationData" as IReservationData
+    interface "IProduct" as IProduct
+    interface "IStock" as IStock
+    interface "ICustomer" as ICustomer
+    interface "IEmployee" as IEmployee
+  }
+
+  database "ShopDB" as DB
+}
+
+cloud "SMSGateway (зовнішній)" as SMS
+interface "ISMS" as ISMS
+
+' актори користуються UI
+Client --> UI
+Worker --> UI
+Admin --> UI
+
+' provided-інтерфейси (надає)
+API - IReservationAPI
+AuthS - IAuth
+ResS - IReservation
+NotS - INotification
+ResRepo - IReservationData
+ProdRepo - IProduct
+StockRepo - IStock
+CustRepo - ICustomer
+EmpRepo - IEmployee
+SMS - ISMS
+UI - IPush
+
+' required-інтерфейси (потребує)
+UI ..> IReservationAPI : use
+API ..> IAuth : use
+API ..> IReservation : use
+ResS ..> INotification : use
+ResS ..> IStock : use
+ResS ..> IProduct : use
+ResS ..> IReservationData : use
+AuthS ..> ICustomer : use
+AuthS ..> IEmployee : use
+AuthS ..> ISMS : use
+NotS ..> IPush : use
+
+' репозиторії потребують БД
+ResRepo --> DB
+ProdRepo --> DB
+StockRepo --> DB
+CustRepo --> DB
+EmpRepo --> DB
+
+note bottom of ResRepo
+  RESERVATION.set_aside_at — час підтвердження
+  відкладання (розширення моделі Lab 1)
+end note
+
+note right of ResS
+  Через 60 хв перевіряє set_aside_at;
+  якщо порожнє — повідомлення адміністратору (Lab 4)
+end note
+@enduml
