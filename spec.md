@@ -19,8 +19,8 @@ Sequence (Lab 3): https://github.com/tyshonka2/shop-sequence/pull/1
 ### API
 - **ReservationAPI** - приймає HTTPS-запити від ReservationUI, перевіряє сесію користувача та передає запит до сервісу. звідки: Lab 2 (NFR-08), Lab 3 (`customerId` із сесії).
 ### Сервіси
-- **ReservationService** - логіка бронювання(перевірка залишку, створення броні та позиції). Звідки: Lab 3 (учасник), Lab 2 (FR-01…FR-11).
-- **NotificationService** - надсилання повідомлень. Звідки: Lab 4(повідомлення), Lab 3(SC-02, SC-03).
+- **ReservationService** - логіка бронювання(перевірка залишку, створення броні та позиції), через 60 хв перевіряє `set_aside_at` і, якщо порожнє, надсилає повідомлення адміністратору. Звідки: Lab 3 (учасник), Lab 2 (FR-01…FR-11).
+- **NotificationService** - надсилання повідомлень. надсилає повідомлення одразу в `ReservationUI`, не зберігає. Звідки: Lab 4(повідомлення).
 - **AuthService** - логіка авторизації, для робітника - логін та пароль, для клієнта - номер телефону та код з SMS(співпрацює з SMSGateway). Звідки: Lab 2(UC-01, NFR-01, NFR-02).
 ### Data Access
 - **ReservationRepository** - доступ до броні та позиції. Звідки: Lab 3(учасники)
@@ -38,14 +38,15 @@ Sequence (Lab 3): https://github.com/tyshonka2/shop-sequence/pull/1
 ## Інтерфейси
 Формат: інтерфейс — що містить; хто надає => хто потребує.
 
-- `IReservationAPI` — HTTPS-запити: забронювати, увійти, підтвердити, отримати повідомлення. ReservationAPI => ReservationUI.
+- `IReservationAPI` — HTTPS-запити: забронювати, увійти, підтвердити. ReservationAPI => ReservationUI.
 - `IAuth` — вхід клієнта (SMS-код) і робітника (логін, пароль). AuthService => ReservationAPI.
-- `IReservation` — створити бронь, підтвердити відкладання товарів,. ReservationService => ReservationAPI.
-- `INotification` — надіслати повідомлення клієнту, робітнику, адміністратору, отримання повідомлень користувачем. NotificationService => ReservationService, ReservationAPI.
+- `IReservation` — створити бронь, підтвердити відкладання товарів(записати `set_aside_at`). ReservationService => ReservationAPI.
+- `INotification` — надіслати повідомлення клієнту, робітнику, адміністратору. NotificationService => ReservationService, ReservationAPI.
 - `IStock` — отримати й зменшити залишок. StockRepository => ReservationService.
 - `IProduct` — отримати ціну товару. ProductRepository => ReservationService.
-- `IReservationData` — зберегти бронь і позиції. ReservationRepository => ReservationService.
+- `IReservationData` — зберегти бронь і позиції, зберегти підтвердження. ReservationRepository => ReservationService.
 - `ICustomer` — знайти клієнта за номером телефону. CustomerRepository => AuthService.
 - `IEmployee` — знайти робітника за логіном. EmployeeRepository => AuthService.
 - `ISMS` — надіслати SMS. SMSGateway (зовнішній) => AuthService.
+- `IPushNotification` — отримати повідомлення в інтерфейсі. ReservationUI => NotificationService.
 
