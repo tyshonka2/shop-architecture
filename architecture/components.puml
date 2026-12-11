@@ -82,4 +82,14 @@ ProdRepo --> DB
 StockRepo --> DB
 CustRepo --> DB
 EmpRepo --> DB
+
+note bottom of ResRepo
+  RESERVATION.set_aside_at — час підтвердження
+  відкладання (розширення моделі Lab 1)
+end note
+
+note right of ResS
+  Через 60 хв перевіряє set_aside_at;
+  якщо порожнє — повідомлення адміністратору (Lab 4)
+end note
 @enduml
