@@ -7,8 +7,9 @@ actor "Адміністратор" as Admin
 
 rectangle "Межа системи: онлайн-магазин з бронюванням" {
 
-  package "Шар UI" {
+    package "Шар UI" {
     component "ReservationUI" as UI
+    interface "IPushNotification" as IPush
   }
 
   package "Шар API" {
@@ -60,12 +61,12 @@ StockRepo - IStock
 CustRepo - ICustomer
 EmpRepo - IEmployee
 SMS - ISMS
+UI - IPush
 
 ' required-інтерфейси (потребує)
 UI ..> IReservationAPI : use
 API ..> IAuth : use
 API ..> IReservation : use
-API ..> INotification : use
 ResS ..> INotification : use
 ResS ..> IStock : use
 ResS ..> IProduct : use
@@ -73,6 +74,7 @@ ResS ..> IReservationData : use
 AuthS ..> ICustomer : use
 AuthS ..> IEmployee : use
 AuthS ..> ISMS : use
+NotS ..> IPush : use
 
 ' репозиторії потребують БД
 ResRepo --> DB
