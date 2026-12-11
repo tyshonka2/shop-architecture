@@ -7,16 +7,16 @@ actor "Адміністратор" as Admin
 
 rectangle "Межа системи: онлайн-магазин з бронюванням" {
 
-  package "UI" {
+  package "Шар UI" {
     component "ReservationUI" as UI
   }
 
-  package "API" {
+  package "Шар API" {
     component "ReservationAPI" as API
     interface "IReservationAPI" as IReservationAPI
   }
 
-  package "Сервіси" {
+  package "Шар сервісів" {
     component "AuthService" as AuthS
     component "ReservationService" as ResS
     component "NotificationService" as NotS
@@ -25,7 +25,7 @@ rectangle "Межа системи: онлайн-магазин з бронюв�
     interface "INotification" as INotification
   }
 
-  package "Data Access" {
+  package "Шар Data Access" {
     component "ReservationRepository" as ResRepo
     component "ProductRepository" as ProdRepo
     component "StockRepository" as StockRepo
